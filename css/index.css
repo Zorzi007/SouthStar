@@ -1004,6 +1004,120 @@ tbody tr:hover {
 }
 
 
+/* ==================== RODAPÉ ==================== */
+/* Seletores com prefixo .ft para sobrescrever regras antigas do base.css */
+
+.ft {
+    padding: 56px 0 28px;
+    background: #0b1530;
+    color: #9fb3d9;
+    font-size: 0.92rem;
+}
+
+.ft .ft-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px;
+}
+
+.ft h4 {
+    margin: 0 0 18px;
+    font-family: Inter, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fff;
+}
+
+.ft p {
+    margin: 0 0 14px;
+    line-height: 1.7;
+}
+
+.ft b {
+    font-weight: 600;
+    color: #fff;
+}
+
+.ft a {
+    color: #9fb3d9;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.ft a:hover,
+.ft a:focus-visible {
+    color: #4da3ff;
+}
+
+.ft-info {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    line-height: 1.9;
+}
+
+.ft blockquote {
+    margin: 0 0 18px;
+    font-style: italic;
+    line-height: 1.7;
+}
+
+.ft cite {
+    display: block;
+    font-style: normal;
+    font-weight: 700;
+    color: #fff;
+}
+
+.ft .ft-social {
+    display: flex;
+    gap: 8px;
+}
+
+.ft cite + .ft-social {
+    margin-top: 20px;
+}
+
+.ft .ft-social a {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: #8fa6c8;
+    color: #0b1530;
+    transition: background 0.2s, color 0.2s;
+}
+
+.ft .ft-social a:hover,
+.ft .ft-social a:focus-visible {
+    background: #4da3ff;
+    color: #fff;
+}
+
+.ft .ft-social svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ft .ft-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff14;
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.ft-links a {
+    margin: 0 4px;
+}
+
+
 /* ==================== ACESSIBILIDADE ==================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1018,7 +1132,9 @@ tbody tr:hover {
     .faq details,
     .faq summary::after,
     .faq-more svg,
-    .chip span {
+    .chip span,
+    .ft a,
+    .ft .ft-social a {
         transition: none;
     }
 
@@ -1058,6 +1174,15 @@ tbody tr:hover {
 
     #map { height: 350px; }
     #worldMap { height: 300px; }
+
+    .ft .ft-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+
+    .ft .ft-bottom {
+        flex-direction: column;
+    }
 }
 
 @media (max-width: 500px) {
