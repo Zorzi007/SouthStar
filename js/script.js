@@ -336,11 +336,19 @@ safe('lightbox', () => {
 });
 
 /* ---------- Notícias ---------- */
+/* Campos opcionais: url (link externo), pt_txt / en_txt (resumo) */
 const NEWS = [
+  {
+    cat: 'fin', d: '2026-11-26',
+    pt: 'Resultados do 3º trimestre de 2026', en: 'Q3 2026 results',
+    pt_txt: 'Ativo total de US$ 23,7 milhões, caixa de US$ 2,3 milhões e estoque quase dobrado no ano.',
+    en_txt: 'Total assets of US$ 23.7M, cash of US$ 2.3M and inventory nearly doubled year to date.',
+    url: 'https://www.otcmarkets.com/filing/612765/content'
+  },
+  { cat: 'fin',  d: '2026-08-28', pt: 'Resultados do 2º trimestre de 2026', en: 'Q2 2026 results', url: 'https://www.otcmarkets.com/filing/587831/content' },
   { cat: 'op',   d: '2026-08-12', pt: 'Primeiro pedido de compra após a retomada', en: 'First purchase order after restart' },
   { cat: 'op',   d: '2026-03-10', pt: 'Scrubber/trommel instalado em Santa Cruz', en: 'Scrubber/trommel installed at Santa Cruz' },
   { cat: 'corp', d: '2026-03-10', pt: 'Rogerio Barcellos é nomeado COO', en: 'Rogerio Barcellos appointed COO' },
-  { cat: 'fin',  d: '2026-08-28', pt: 'Resultados do 2º trimestre de 2026', en: 'Q2 2026 results' },
   { cat: 'corp', d: '2025-09-15', pt: 'Tiago Cunha assume como CEO', en: 'Tiago Cunha appointed CEO' },
   { cat: 'op',   d: '2025-05-20', pt: 'Primeiro embarque de concentrado para os EUA', en: 'First concentrate shipment to the US' },
   { cat: 'op',   d: '2024-12-05', pt: 'Inauguração oficial da mina Santa Cruz', en: 'Official inauguration of Santa Cruz mine' }
@@ -358,11 +366,17 @@ function renderNews() {
   newsPage = Math.min(newsPage, pages);
   const loc = isEN() ? 'en-US' : 'pt-BR';
 
-  list.innerHTML = items.slice((newsPage - 1) * PER_PAGE, newsPage * PER_PAGE).map(n => `
+  list.innerHTML = items.slice((newsPage - 1) * PER_PAGE, newsPage * PER_PAGE).map(n => {
+    const title = isEN() ? n.en : n.pt;
+    const txt = isEN() ? n.en_txt : n.pt_txt;
+    return `
     <article class="mk">
       <small class="muted">${new Date(n.d + 'T12:00').toLocaleDateString(loc, { day: '2-digit', month: 'short', year: 'numeric' })} · ${t(...CAT[n.cat])}</small>
-      <h3>${isEN() ? n.en : n.pt}</h3>
-    </article>`).join('');
+      <h3>${n.url ? `<a href="${n.url}" target="_blank" rel="noopener">${title}</a>` : title}</h3>
+      ${txt ? `<p>${txt}</p>` : ''}
+      ${n.url ? `<a href="${n.url}" target="_blank" rel="noopener" class="faq-more">${t('Ler documento', 'Read document')} →</a>` : ''}
+    </article>`;
+  }).join('');
 
   if (pag) {
     pag.innerHTML = pages > 1
@@ -375,8 +389,9 @@ function renderNews() {
 /* Filtros das notícias só onde existe #newsList (não interfere no blog) */
 if ($('#newsList')) {
   $$('.filters .filter').forEach(btn => btn.addEventListener('click', () => {
-    $$('.filters .filter').forEach(b => b.classList.remove('active'));
+    $$('.filters .filter').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
     newsCat = btn.dataset.cat; newsPage = 1;
     renderNews();
   }));
@@ -409,7 +424,9 @@ $$('#form, #alertForm, #quoteForm').forEach(form => {
     const msg = $('.form-msg, #msg', form) || { textContent: '' };
     const btn = $('button[type=submit]', form);
 
-    if (form.id === 'form' && window.grecaptcha && !grecaptcha.getResponse()) {
+    /* Só valida o reCAPTCHA se o widget existir neste formulário */
+    const hasCaptcha = window.grecaptcha && $('.g-recaptcha', form);
+    if (hasCaptcha && !grecaptcha.getResponse()) {
       msg.textContent = t('Confirme o reCAPTCHA.', 'Please complete the reCAPTCHA.');
       return;
     }
@@ -419,7 +436,7 @@ $$('#form, #alertForm, #quoteForm').forEach(form => {
       const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(r.status);
       form.reset();
-      window.grecaptcha && form.id === 'form' && grecaptcha.reset();
+      if (hasCaptcha) grecaptcha.reset();
       msg.textContent = t('Enviado com sucesso! Retornaremos em breve.', 'Sent successfully! We will get back to you soon.');
     } catch {
       msg.textContent = t('Erro ao enviar. Tente novamente ou escreva para info@southstarbatterymetals.com.', 'Sending failed. Try again or email info@southstarbatterymetals.com.');
